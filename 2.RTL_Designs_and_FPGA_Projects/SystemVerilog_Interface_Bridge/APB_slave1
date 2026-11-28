@@ -1,10 +1,8 @@
-// This APB slave memory model acts as a simulated peripheral or sensor register bank, providing the AXI-to-APB bridge with a hardware target to interact with during testing. It maintains an internal array of sixteen 32-bit memory slots, which initialize to a placeholder until they are overwritten by a write transaction. To handle communication correctly, the module decodes the incoming 32-bit address while dropping the bottom two bits to ensure all transfers align with standard 4-byte hardware boundaries. When it detects that the bridge has initiated an access phase, indicated by both psel and penable going high, the slave responds by driving pready high one clock cycle later. Ultimately, this allows it to safely capture valid incoming data from pwdata during write operations or drive its stored internal data back onto prdata during read operations.
 
 `timescale 1ns/1ps
 
 // APB test memory with configurable extended wait states.
-// Used in the FINAL simulation suite only; not part of the synthesized DUT.
-// WAIT_CYCLES=4 means PREADY is low for four access cycles before completion.
+
 module apb_slave #(
     parameter int ADDR_WIDTH = 32,
     parameter int DATA_WIDTH = 32,
