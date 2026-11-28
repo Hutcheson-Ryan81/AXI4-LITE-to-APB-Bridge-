@@ -1,17 +1,11 @@
-// This module acts as a protocol converter that bridges a high-performance AXI4-Lite bus slave interface to a simpler APB peripheral bus master interface. When an external CPU initiates a transaction, the module captures the incoming AXI address and write data inside internal registers during its IDLE_S state. It then uses a finite state machine to manage the synchronous, multi-cycle APB handshake, stepping through a SETUP_S phase to assert the peripheral select line (psel), an ACC_S access phase to drive the enable signal (penable) until the sensor or peripheral responds with pready, and a final notification phase (NOTE_S) to return status data and complete the transaction back to the CPU.
-
-
-
+.
 // Code your design here
 `timescale 1ns/1ps
 
 `include "APB_interface"
 
 // AXI4-Lite slave to APB master protocol bridge.
-//
-// The bridge accepts one AXI4-Lite transaction at a time. AXI write-address
-// and write-data channels are buffered independently because AXI does not
-// require AWVALID and WVALID to arrive in the same cycle.
+
 module axi_to_apb_bridge #(
     parameter int ADDR_WIDTH = 32,
     parameter int DATA_WIDTH = 32
