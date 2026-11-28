@@ -1,7 +1,3 @@
-// AXI4-Lite to APB bridge verification: 17 directed test groups plus
-// 40 deterministic randomized transactions and protocol monitors.
-// VCS: uses APB_interface, upgraded APB_slave1, and existing bridge wrapper.
-// Not simulator-executed by ChatGPT; run in EDA Playground and inspect log.
 
 // Code your testbench here
 // or browse Examples
@@ -9,8 +5,6 @@
 `timescale 1ns/1ps
 
 `include "APB_slave1"
-
-// Extended directed-verification version for the EDA Playground project.
 
 module tb_axi_to_apb;
 
@@ -583,7 +577,7 @@ module tb_axi_to_apb;
         reference_mem[10] = 32'h55AA_12EF;
         check_read(32'h0000_0028, reference_mem[10], 2'b00);
 
-        // Test 17: deterministic pseudo-randomized valid read/write traffic.
+        // Test 17: 40 deterministic pseudo-randomized valid read/write traffic.
         // A separate software reference memory is updated using WSTRB.
         // Every operation is checked independently against this model.
         $display("[TB] Test 17: 40 randomized reference-model transactions");
