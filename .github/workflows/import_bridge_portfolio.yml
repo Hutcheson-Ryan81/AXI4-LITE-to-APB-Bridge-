@@ -1,0 +1,35 @@
+name: Import Bridge Portfolio
+on:
+  push:
+    paths:
+      - '.portfolio_import/text_bundle.b64'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract verified portfolio text files
+        run: |
+          python3 - <<'PY'
+          import base64, io, tarfile
+          from pathlib import Path
+          import os
+          payload = base64.b64decode(Path('.portfolio_import/text_bundle.b64').read_text().strip(), validate=True)
+          with tarfile.open(fileobj=io.BytesIO(payload), mode='r:gz') as t:
+              members = t.getmembers()
+              for m in members:
+                  path = Path(m.name)
+                  if not m.isfile() or path.is_absolute() or '..' in path.parts:
+                      raise RuntimeError('Unsafe archive entry: ' + m.name)
+              t.extractall('.', members=members, filter='data')
+          PY
+      - name: Commit extracted source and documentation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .portfolio_import/text_bundle.b64
+          git add -A
+          git diff --cached --quiet || git commit -m "Import original RTL, verification, reports and FPGA setup"
+          git push
