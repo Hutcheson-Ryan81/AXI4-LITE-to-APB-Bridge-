@@ -1,8 +1,8 @@
-name: Import AXI Bridge Portfolio
+name: Import Bridge Portfolio
 on:
   push:
     paths:
-      - '.portfolio_import/ready.txt'
+      - '.portfolio_import/text_bundle.b64'
 permissions:
   contents: write
 jobs:
@@ -10,33 +10,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate and extract portfolio archive
+      - name: Validate and extract bridge portfolio
         run: |
           python3 - <<'PY'
           import base64,hashlib,io,zipfile
           from pathlib import Path
-          directory=Path('.portfolio_import')
-          pieces=sorted(directory.glob('part_*.md'))
-          assert len(pieces)==20, f'Expected 20 chunks; got {len(pieces)}'
-          encoded=''.join(f.read_text(encoding='ascii').strip() for f in pieces)
+          encoded=Path('.portfolio_import/text_bundle.b64').read_text().strip()
           data=base64.b64decode(encoded,validate=True)
           expected='82937f2780cbc53b938eccee6f50ee71e6b243c66615ea03d27a9561bcd59b31'
-          assert hashlib.sha256(data).hexdigest()==expected, 'Archive checksum mismatch'
+          assert hashlib.sha256(data).hexdigest()==expected, 'Portfolio ZIP checksum mismatch'
           with zipfile.ZipFile(io.BytesIO(data)) as z:
-              for entry in z.infolist():
-                  path=Path(entry.filename)
-                  if path.is_absolute() or '..' in path.parts:
-                      raise RuntimeError('Unsafe path: '+entry.filename)
-                  if entry.file_size>10_000_000:
-                      raise RuntimeError('Unexpectedly large file: '+entry.filename)
+              for f in z.infolist():
+                  path=Path(f.filename)
+                  if path.is_absolute() or '..' in path.parts or f.file_size>10_000_000:
+                      raise RuntimeError('Invalid archive member: '+f.filename)
               z.extractall('.')
-              print('Imported',len(z.infolist()),'portfolio files')
+              print('Extracted',len(z.infolist()),'portfolio files')
           PY
-      - name: Commit source, reports, and screenshots
+      - name: Commit source, reports and screenshots
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -r .portfolio_import
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .portfolio_import/text_bundle.b64
           git add -A
-          git diff --cached --quiet || git commit -m "Add complete AXI4-Lite to APB bridge portfolio"
+          git diff --cached --quiet || git commit -m "Import complete AXI4-Lite to APB bridge portfolio"
           git push
