@@ -51,4 +51,4 @@ The project produced a functioning simulated bridge and a synthesized FPGA-targe
 
 ## Technology and AI use
 
-I worked with the RTL and personally ran the reported simulations, Yosys, Verilator, and Quartus checks. AI assisted with some code examples, debugging guidance, and preparing this report. I reviewed the source and tool outputs before recording the results.
+I worked on the RTL and TB and personally ran the reported simulations, Yosys, Verilator, and Quartus checks. AI assisted with some code examples, debugging guidance, and preparing this report. I reviewed the source and tool outputs before recording the results.
