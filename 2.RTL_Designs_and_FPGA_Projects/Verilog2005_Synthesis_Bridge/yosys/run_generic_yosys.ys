@@ -1,0 +1,7 @@
+# Run from the Verilog2005_Synthesis_Bridge directory.
+read_verilog rtl/axi_to_apb_bridge_verilog2005.v
+hierarchy -check -top axi_to_apb_bridge
+synth -top axi_to_apb_bridge -noabc
+check
+stat
+write_verilog -noattr yosys/synthesized_netlist.v

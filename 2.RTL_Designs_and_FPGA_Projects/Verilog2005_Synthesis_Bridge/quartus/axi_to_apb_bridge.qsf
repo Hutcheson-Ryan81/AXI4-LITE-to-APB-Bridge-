@@ -1,0 +1,6 @@
+# New reconstruction scaffold; not the original fitted Quartus project.
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE115F29C7
+set_global_assignment -name TOP_LEVEL_ENTITY axi_to_apb_bridge
+set_global_assignment -name VERILOG_FILE ../rtl/axi_to_apb_bridge_verilog2005.v
+set_global_assignment -name SDC_FILE timing_RECONSTRUCTED.sdc

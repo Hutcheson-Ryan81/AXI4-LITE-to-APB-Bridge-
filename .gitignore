@@ -1,0 +1,11 @@
+# FPGA build output, logs, and waveform data
+**/db/
+**/incremental_db/
+**/output_files/
+*.qdb
+*.qws
+*.sof
+*.pof
+*.vcd
+*.wlf
+*.log

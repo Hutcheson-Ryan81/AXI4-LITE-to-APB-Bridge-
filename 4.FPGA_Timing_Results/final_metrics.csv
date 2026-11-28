@@ -1,0 +1,11 @@
+Measurement,Final result,Notes
+Yosys generic cells,198,Generic synthesis no ABC mapping
+Yosys flip-flops,108,Generic flip-flop cells
+Quartus logic elements,65,Final fitted report
+Quartus registers,112,Final fitted report
+FPGA pins used,253,Out of 529
+Restricted Fmax MHz,101.52,Slow 85 C
+Worst setup slack ns,0.150,Slow 85 C
+Worst hold slack ns slow 85C,0.402,Slow 85 C
+Worst hold slack ns fast 0C,0.181,Fast 0 C
+Target clock MHz,100,Assumed 10 ns constraint
