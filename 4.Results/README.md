@@ -2,7 +2,7 @@
 
 [Final metrics](final_metrics.csv) · [Yosys console log](yosys_original_console_log.txt) · [SystemVerilog testbench](../2.Simulation/testbench.sv)
 
-The original SystemVerilog simulation passed 17 groups, including 40 randomized transactions. The flattened version passed an earlier 12-group suite. No formal equivalence check was performed.
+I ran 17 test groups on the SystemVerilog bridge, including 40 randomized transactions. The Verilog-2005 version passed an earlier 12-group suite. I haven't formally checked equivalence.
 
 ## Timing constraints
 
@@ -14,16 +14,13 @@ The original SystemVerilog simulation passed 17 groups, including 40 randomized 
 | I/O delays | Not fully constrained | Example 2 ns max / 0 ns min |
 | Worst setup slack | Not comparable | +0.150 ns (slow 85°C) |
 
-The final run also reported 112 registers, +0.402 ns worst hold slack (slow 85°C), and +0.181 ns worst hold slack (fast 0°C). The final unconstrained-path summary reported zero paths, with the asynchronous reset excluded from the analysis.
+I first constrained only the clock. That left many I/O paths out of the analysis, so I added example input and output delays and derived clock uncertainty. I excluded the asynchronous reset. The two runs cover different paths, which is why I used the final run to judge whether the bridge met 100 MHz.
 
-One earlier Timing Analyzer run showed a critical path from the FSM's `IDLE_S` state to `s_axi_arready`. That report is kept as evidence of a timing investigation but was not from the final fitted version.
+In an earlier fit I traced a delay from the idle state to `s_axi_arready`. I kept that screenshot below to show how I investigated the ready signal. The final fit used 65 logic elements and could have a different critical path.
 
-The lesson from these measurements is that an Fmax figure means little without checking the timing constraints and which paths were analyzed. Both runs are useful for understanding the workflow, but they should not be compared as if they were the same implementation with only RTL changes.
+## Quartus screenshots
 
-
-## FPGA timing screenshots and results
-
-These files are the original screenshots submitted during the project, not regenerated timing reports or physical FPGA measurements. The later reports reflect Quartus Prime Lite 25.1 for the Cyclone IV E EP4CE115F29C7.
+I used Quartus Prime Lite 25.1 and the Cyclone IV E EP4CE115F29C7. These are the results from my original runs.
 
 | Evidence | Screenshot |
 |---|---|
@@ -36,4 +33,4 @@ These files are the original screenshots submitted during the project, not regen
 | Earlier interactive critical path | [AXI ARREADY path](Quartus/Earlier_Interactive_Critical_Path_ARREADY.png) |
 | Earlier clock-only baseline | [Flow](Quartus/Early_Clock_Only_Flow_Baseline.png) / [Fmax](Quartus/Early_Clock_Only_Fmax_Baseline.png) |
 
-The original `.qsf` and final `.sdc` were not archived. An example reconstructed SDC and Quartus project scaffold are included under the synthesis bridge folder but are not the original settings files used to generate the reported numbers. The external timing assumptions are illustrative.
+I reconstructed the [Quartus files](../3.Synthesis/quartus/) from my notes. I have not measured the I/O delays on a physical board.

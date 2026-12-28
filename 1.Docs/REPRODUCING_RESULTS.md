@@ -1,27 +1,30 @@
-# Reproducing the bridge checks
+# How I tested the bridge
 
-## 1. EDA Playground (SystemVerilog simulation)
+## 1. SystemVerilog simulation
 
-The interface-based test setup is in `2.Simulation/`.
+I used Synopsys VCS in EDA Playground. To run the same tests, select SystemVerilog and copy the four files from [2.Simulation](../2.Simulation/) into these tabs.
 
-Use **Synopsys VCS** with SystemVerilog. In the Design side, put `design.sv` in the main tab and add another tab named exactly `APB_interface` (no extension). In the Testbench side, put `testbench.sv` in the main tab and add a tab named exactly `APB_slave1` (no extension). These names matter because the files use the `` `include "APB_interface" `` and `` `include "APB_slave1" `` directives.
+| Side | Main tab | Additional tab |
+| --- | --- | --- |
+| Design | `design.sv` | `APB_interface` |
+| Testbench | `testbench.sv` | `APB_slave1` |
 
-The expanded interface-based testbench prints `[TB] ALL 17 TEST GROUPS PASSED (includes 40 randomized transactions)` when it succeeds. The number shown is the source testbench's success condition and the reported VCS result, not a new test executed for this GitHub upload.
+Keep the extra tab names exactly as shown, without extensions. The include directives use those names. My run ended with the following message.
 
-## 2. Yosys generic synthesis
+`[TB] ALL 17 TEST GROUPS PASSED (includes 40 randomized transactions)`
 
-The flattened bridge is at `3.Synthesis/axi_to_apb_bridge_verilog2005.v`. Open OSS CAD Suite using `start.bat`, change to the `3.Synthesis` directory, and run:
+## 2. Yosys synthesis
 
-```bat
+I used the Verilog-2005 bridge in [3.Synthesis](../3.Synthesis/) for this step. From that directory, run the following command in OSS CAD Suite.
+
+```sh
 yosys -l yosys/synthesis.log -s yosys/run_generic_yosys.ys
 ```
 
-Check the Yosys `check` and `stat` sections. The historical log of the original run is in `4.Results/yosys_original_console_log.txt`.
+Compare the check and stat sections with [my original log](../4.Results/yosys_original_console_log.txt).
 
 ## 3. Quartus Prime Lite
 
-Under the synthesis bridge directory, open `quartus/axi_to_apb_bridge.qpf` in Quartus. The `.qsf` declares the Cyclone IV E EP4CE115F29C7 device and points to the flattened RTL and the example SDC.
+Open `3.Synthesis/quartus/axi_to_apb_bridge.qpf` and compile for the Cyclone IV E EP4CE115F29C7. Check setup, hold and unconstrained paths in the Timing Analyzer.
 
-**Important:** this `.qpf/.qsf` and `timing_RECONSTRUCTED.sdc` are a new reproduction scaffold based on the original project notes, not the exact original Quartus project that generated the screenshots. The 100 MHz clock and 2 ns I/O-delay assumptions are illustrative. There is no board-specific pin map. Compilation results can vary with settings and the fitter.
-
-Use the `4.Results/Quartus/` folder to compare the historical screenshots. A rebuilt project is not guaranteed to reproduce the same placement or timing.
+I reconstructed the project files and `timing_RECONSTRUCTED.sdc` from my notes. I used a 100 MHz target with example I/O delays and no board pin assignments. The fitter may give different results from [my original screenshots](../4.Results/Quartus/).

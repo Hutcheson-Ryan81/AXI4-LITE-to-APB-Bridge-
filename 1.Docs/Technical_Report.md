@@ -1,54 +1,57 @@
-# AXI4-Lite to APB Bridge — Technical Report
+# AXI4-Lite to APB Bridge
 
-## Goal and architecture
+Technical report
 
-This personal RTL project implements a 32-bit AXI4-Lite slave that forwards read and write operations to an APB master interface. The bridge handles one AXI request at a time. It captures the write-address and write-data channels independently and sequences the transfer through `IDLE_S`, `SETUP_S`, `ACCESS_S`, and `RESP_S`.
+## 1. How the bridge handles a request
 
-During APB SETUP, `PSEL` is asserted while `PENABLE` stays low. In ACCESS, both are asserted until the peripheral raises `PREADY`. Once APB finishes, the bridge presents the corresponding AXI read or write response. The response remains valid until accepted. APB `PSLVERR` is forwarded through the AXI response code, and `PSTRB` carries the write strobes. The design drives `PSTRB` low during read operations.
+I designed a 32-bit AXI4-Lite slave that acts as an APB master on the peripheral side. I limited the bridge to one transaction at a time so I could follow each request from the initial handshake through the response.
 
-AXI AW and W channels can arrive separately. Buffering them is important because it would be incorrect to assume they are valid together. When a write is ready and a read request appears at the same time, this design prioritizes the write. This is a limited-throughput, one-transaction-at-a-time bridge, not a design supporting multiple outstanding AXI transfers.
+AXI4-Lite uses separate channels for the write address (AW) and write data (W). If the address arrives first, the bridge saves it until it receives the data. It also handles the reverse order. When a complete write and a read compete for the bus, the bridge gives the write priority.
 
-## Simulation
+| State | What the bridge does |
+| --- | --- |
+| IDLE_S | Accepts a read or collects the two parts of a write. |
+| SETUP_S | Raises PSEL and holds PENABLE low for one cycle. |
+| ACCESS_S | Raises PENABLE and holds the transfer steady until PREADY goes high. |
+| RESP_S | Keeps the AXI response valid until the requester accepts it. |
 
-The simulation test setup includes an APB memory peripheral with 32 words of 32 bits, byte-lane writes, invalid-address errors, and configurable access wait states. It is a test component and was not included in the synthesized bridge.
+I used PSTRB to select which bytes to write and drove it low during reads. If the peripheral raises PSLVERR, the bridge returns an error through the AXI response channel.
 
-The final interface-based SystemVerilog testbench has 17 test groups and 40 deterministic randomized operations. The reported VCS run passed all groups. It exercises independent AW/W timing, partial strobes, response backpressure, address errors, reset in flight, simultaneous read/write requests, APB stalls, and consecutive transfers.
+## 2. Functional verification
 
-The synthesizable Verilog-2005 bridge was also included in the EDA Playground workflow and passed an earlier 12-group suite. The repository does not contain a saved 17-group log for that exact flattened version, and the work was not formally verified.
+I wrote a SystemVerilog testbench and ran it in EDA Playground using Synopsys VCS. I modeled the APB peripheral as 32 words of 32 bits each. I could vary the number of wait cycles, write individual bytes and check how the bridge handled invalid addresses. I left the memory model out of the synthesis project.
 
-## Generic synthesis and lint
+For example, in Test 2, I sent the address three cycles before the data and wrote 0x12345678 to address 0x08. In Test 10, I tried to overwrite that word with 0xFFFFFFFF while all four byte strobes were low. Reading back 0x12345678 confirmed that the peripheral had left the original word intact.
 
-Yosys generic synthesis (`synth -noabc`) completed with 198 generic cells and 108 flip-flops. Its structural check reported zero problems. Verilator lint ran without remaining reported design warnings after a filename-versus-module-name warning was suppressed. These generic counts are not FPGA logic-element counts.
+I also checked partial writes, delayed responses, simultaneous requests, consecutive transfers, long APB waits and resets during a transfer. All 17 test groups passed, including 40 repeatable randomized transactions that I checked against a reference memory.
 
-## FPGA implementation and timing
+The 17-group result applies to the interface-based SystemVerilog bridge. The flattened Verilog-2005 version passed an earlier 12-group suite. I have not run a formal equivalence check or a full protocol proof.
 
-Quartus Prime Lite 25.1 targeted the Cyclone IV E EP4CE115F29C7 (DE2-115 FPGA). The final fitted design reported 65 logic elements, 112 registers, and 253 of 529 device I/O pins.
+## 3. Synthesis and lint
 
-| Result | Final Quartus report |
-|---|---:|
-| Clock constraint | 10.000 ns (100 MHz) |
-| Restricted Fmax (slow 85°C) | 101.52 MHz |
-| Worst setup slack (slow 85°C) | +0.150 ns |
-| Worst hold slack (slow 85°C) | +0.402 ns |
-| Worst hold slack (fast 0°C) | +0.181 ns |
-| Unconstrained paths/ports (final summary) | 0 reported |
+I used a SystemVerilog interface to group the APB signals during simulation. For synthesis, I brought those signals out as individual ports in Verilog-2005 so I could use the bridge with my local tools.
 
-The final analysis assumed 2 ns maximum and 0 ns minimum delays for external inputs/outputs and included derived clock uncertainty. The asynchronous active-low reset was excluded using a false-path constraint. These are example constraints, not board-level timing measurements. The included `.sdc` was reconstructed from the original run notes and is explicitly identified as a reproduction template, not the original signed-off SDC.
+I ran Yosys with synth -noabc. It reported 198 generic cells, including 108 flip-flops, and its structural check found no problems. I suppressed a Verilator warning about the filename differing from the module name. The lint run reported no other design warnings.
 
-An earlier clock-only compilation reported 128 logic elements and an Fmax of 188.22 MHz, but it left many I/O paths unconstrained. It would be misleading to call that an RTL improvement or compare the numbers without acknowledging the different timing assumptions.
+## 4. FPGA timing analysis
 
-An earlier interactive Timing Analyzer run identified a path from `current_state.IDLE_S` to `s_axi_arready`, suggesting AXI-ready control logic as a candidate timing bottleneck. Because this was not the final 65-LE fitted run, it should not be presented as the final critical path.
+I targeted the Cyclone IV E EP4CE115F29C7 in Quartus Prime Lite 25.1. Quartus mapped the design to 65 logic elements, 112 registers and 253 of the 529 available I/O pins. The logic element count reflects how Quartus fit the design to this device, so I kept it separate from the generic Yosys cell count.
 
-## Main engineering issues
+| Measurement | Final Quartus result |
+| --- | --- |
+| Clock period | 10 ns (100 MHz) |
+| Restricted Fmax at the slow 85°C corner | 101.52 MHz |
+| Worst setup slack at the slow 85°C corner | +0.150 ns |
+| Worst hold slack at the slow 85°C corner | +0.402 ns |
+| Worst hold slack at the fast 0°C corner | +0.181 ns |
+| Unconstrained paths in the final summary | 0 |
 
-First, AXI AW and W arrivals need separate buffering, otherwise the bridge can lose writes whose channels are separated in time. Second, APB access signals must remain stable while `PREADY` is low; accepting or responding early would break the handshake. Third, address errors, byte-write strobes, and AXI backpressure require verification beyond a basic read/write demonstration.
+My early clock-only run used 128 logic elements and reported 188.22 MHz. Many external paths were still unconstrained. In an earlier timing report, I also traced a path from the idle state to s_axi_arready. That helped me understand how the state machine affected the ready signal, although the final fit could have a different critical path.
 
-The other major challenge was getting results from FPGA tools. A SystemVerilog interface is convenient for testbenches, but the separate flattened Verilog-2005 module was more practical for the local synthesis flow. The Quartus timing work also made it clear that I/O constraints can matter just as much as the internal FSM logic.
+For the final analysis, I assumed external delays of 0 ns minimum and 2 ns maximum, included derived clock uncertainty and excluded the asynchronous reset with a false path. The bridge met my target by 0.150 ns on setup. Since I changed the constraints between runs, the difference in Fmax alone tells me very little about changes to the RTL.
 
-## Outcome
-
-The project produced a functioning simulated bridge and a synthesized FPGA-targeted implementation that met its specified 100 MHz timing requirement under the experimental constraints. Physical hardware testing and full formal protocol verification have not been performed.
+I reconstructed the Quartus project and constraints from my notes. The screenshots show the original results. I have not measured board delays or tested the design on a physical FPGA.
 
 ## Technology and AI use
 
-I worked on the RTL and TB and personally ran the reported simulations, Yosys, Verilator, and Quartus checks. AI assisted with some code examples, debugging guidance, and preparing this report. I reviewed the source and tool outputs before recording the results.
+I worked on the bridge and testbench and ran the VCS, Yosys, Verilator and Quartus checks myself. I used AI for code examples, debugging suggestions and help writing and formatting the reports. I reviewed the code and checked the results against my own tool runs.

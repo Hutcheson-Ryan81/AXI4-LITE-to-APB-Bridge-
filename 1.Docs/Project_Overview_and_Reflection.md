@@ -1,31 +1,25 @@
-# AXI4-Lite to APB Bridge — Project Overview and Reflection
+# AXI4-Lite to APB Bridge
 
-## Project idea
+Project overview and reflection
 
-I wanted a digital-design project involving real bus protocols instead of just an isolated FSM. AXI4-Lite is used for memory-mapped communication, while APB is a simpler interface often used for peripherals. The goal was to bridge the two while respecting both sides' handshakes.
+## Why I chose this project
 
-## What I built
+I wanted to get more comfortable designing state machines, so I chose a project where I could follow a read or write from one bus to another. I built a 32-bit bridge that accepts a request over AXI4-Lite, sends it to an APB peripheral and returns the response.
 
-I built a 32-bit AXI4-Lite slave to APB master bridge. The design handles one transaction at a time and uses four states to accept a request, start the APB setup, wait in the access phase, and return the AXI response. I buffered the AXI write-address and write-data channels independently because they can arrive on different cycles.
+One of the first questions I had to work through was what to do if the write data arrived before the address. AXI4-Lite allows either one to arrive first. I gave the address and data separate buffers so the bridge could hold on to whichever arrived first while it waited for the other.
 
-I used a simulated 32-word APB memory with byte strobes and configurable wait cycles. My expanded SystemVerilog testbench contained 17 groups and 40 deterministic randomized transactions; I ran the suite and observed it pass in Synopsys VCS on EDA Playground.
+## How I tested it
 
-After that I made a flat-port Verilog-2005 version for synthesis, ran Yosys and Verilator, and compiled it for a Cyclone IV E FPGA with Quartus Prime Lite. An earlier TB with 12 tests passed for the simplified implementation. 
+I used a small APB memory so I could write a value through the bridge and read it back. I then started changing the timing of the requests. In one test, I sent the address three cycles before the data. In the next, I reversed the order. I also made the peripheral wait before completing a transfer and checked what happened when the AXI side was slow to accept a response.
 
-## Results
+My SystemVerilog design passed all 17 test groups in VCS, including 40 randomized transactions. I also made a Verilog-2005 version with separate signals for synthesis. That version passed an earlier set of 12 test groups. I have not formally verified that the two versions are equivalent.
 
-The final Quartus compilation reported 65 logic elements, 112 registers, an estimated restricted Fmax of 101.52 MHz, and +0.150 ns of worst setup slack against the 100 MHz clock target. Worst hold slack was +0.402 ns at the slow 85°C corner and +0.181 ns at the fast 0°C corner. 
+## What I learned from the timing reports
 
-## What I learned
+The first time I compiled the bridge in Quartus, I saw a restricted maximum frequency of 188.22 MHz. My target was 100 MHz, so that initially looked like a comfortable margin. When I checked which paths Quartus had analyzed, I found that many of the inputs and outputs had no timing constraints.
 
-The most important thing was separating functional verification from timing closure. At first, I was checking whether the bridge just completed transactions correctly. The synthesis work showed how AXI-ready logic turns into actual FPGA resources/gates, and the Quartus runs showed that the constraints used during timing analysis can change the result a lot.
-
-The early clock-only run looked much faster because it left external paths unconstrained. With example I/O delays and clock uncertainty added, the final setup margin was much smaller. That taught me to pay attention to what a timing report actually shows rather than relying only on Fmax.
-
-## Outcome
-
-This project gave me experience with SystemVerilog interfaces, AXI/APB handshakes, testbenches, RTL synthesis, FPGA resource reports, and timing analysis. It has been simulated and analyzed in FPGA tools/softwares.
+With example I/O delays and clock uncertainty included, the final result was 101.52 MHz, with just 0.150 ns of setup margin. The fitted design used 65 logic elements and 112 registers. The difference between the two runs taught me to check which paths the timing report covers before drawing conclusions from the frequency alone. I have yet to test the bridge on a physical board.
 
 ## Technology and AI use
 
-I ran and checked the simulations, synthesis, linting, and Quartus timing analysis myself. AI helped with code examples, some debugging, and preparing the final write-up. I reviewed the code and the results reported here.
+I worked on the bridge and testbench and ran the VCS, Yosys, Verilator and Quartus checks myself. I used AI for code examples, debugging suggestions and help writing and formatting the reports. I reviewed the code and checked the results against my own tool runs.
