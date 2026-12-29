@@ -19,5 +19,3 @@ My SystemVerilog design passed all 17 test groups in VCS, including 40 randomize
 The first time I compiled the bridge in Quartus, I saw a restricted maximum frequency of 188.22 MHz. My target was 100 MHz, so that initially looked like a comfortable margin. When I checked which paths Quartus had analyzed, I found that many of the inputs and outputs had no timing constraints.
 
 Once I added example input and output delays and clock uncertainty, the reported frequency was 101.52 MHz. I met my goal by just 0.150 ns on setup. Now the first thing I would check in a timing report is which paths the tool actually analyzed. I have yet to test the bridge on a board.
-
-I used AI for code examples, debugging, testbench cleanup and editing. I checked the results against my own tool runs.

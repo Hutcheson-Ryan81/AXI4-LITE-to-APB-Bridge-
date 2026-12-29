@@ -51,7 +51,3 @@ When I first set the clock to 100 MHz, Quartus reported 188.22 MHz and 128 logic
 I added example I/O delays of 0 ns minimum and 2 ns maximum, included clock uncertainty and marked the asynchronous reset as a false path. The final run covered those I/O paths and left just 0.150 ns of setup slack. I used this run to judge whether I met 100 MHz.
 
 I rebuilt the Quartus project and constraints from my notes. The screenshots show the original runs. I have not measured the delays on a board or tested the bridge on a physical FPGA.
-
-## Tools and assistance
-
-I ran the simulations, synthesis and timing analysis. I used AI for code examples, debugging, testbench cleanup and help writing and formatting this report.
