@@ -1,11 +1,6 @@
 `timescale 1ns/1ps
 
-// AXI4-Lite slave to APB master bridge, Verilog-2005 compatible.
-// Synthesis-only variant of the user's SystemVerilog bridge:
-//   - APB interface flattened to individual ports
-//   - SystemVerilog types/FSM syntax rewritten in Verilog-2005
-//   - PSTRB driven to zero during APB reads
-// Use the original SystemVerilog version for simulation and verification.
+// Verilog-2005 version for synthesis. The APB signals are separate ports.
 module axi_to_apb_bridge #(
     parameter ADDR_WIDTH = 32,
     parameter DATA_WIDTH = 32

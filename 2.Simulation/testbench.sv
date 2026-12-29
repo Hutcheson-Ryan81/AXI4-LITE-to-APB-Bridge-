@@ -1,7 +1,3 @@
-
-// Code your testbench here
-// or browse Examples
-
 `timescale 1ns/1ps
 
 `include "APB_slave1"
@@ -9,41 +5,41 @@
 module tb_axi_to_apb;
 
     // Test configuration
-    localparam int ADDR_WIDTH = 32; // Address size in bits
-    localparam int DATA_WIDTH = 32; // Data-word size in bits
-    localparam int DEPTH      = 32; // Number of APB memory words
+    localparam int ADDR_WIDTH = 32;
+    localparam int DATA_WIDTH = 32;
+    localparam int DEPTH      = 32;
 
-    logic clk;   // Simulation clock
-    logic rst_n; // Active-low reset
+    logic clk;
+    logic rst_n;
 
-    // AXI write-address channel: the TB drives address/valid.
-    logic [ADDR_WIDTH-1:0] s_axi_awaddr;  // Write byte address
-    logic                  s_axi_awvalid; // Address is valid
-    logic                  s_axi_awready; // Bridge accepts address
+    // AXI write-address
+    logic [ADDR_WIDTH-1:0] s_axi_awaddr;
+    logic                  s_axi_awvalid;
+    logic                  s_axi_awready;
 
-    // AXI write-data channel: the TB drives data/strobe/valid.
-    logic [DATA_WIDTH-1:0]     s_axi_wdata;  // Data being written
-    logic [(DATA_WIDTH/8)-1:0] s_axi_wstrb;  // One enable per byte
-    logic                      s_axi_wvalid; // Write data is valid
-    logic                      s_axi_wready; // Bridge accepts data
+    // AXI write-data
+    logic [DATA_WIDTH-1:0]     s_axi_wdata;
+    logic [(DATA_WIDTH/8)-1:0] s_axi_wstrb;
+    logic                      s_axi_wvalid;
+    logic                      s_axi_wready;
 
-    // AXI write-response channel: the bridge drives response/valid.
-    logic [1:0] s_axi_bresp;  // 00=OKAY, 10=SLVERR
-    logic       s_axi_bvalid; // Write response is valid
-    logic       s_axi_bready; // TB accepts response
+    // AXI write-response
+    logic [1:0] s_axi_bresp;
+    logic       s_axi_bvalid;
+    logic       s_axi_bready;
 
-    // AXI read-address channel: the TB drives address/valid.
-    logic [ADDR_WIDTH-1:0] s_axi_araddr;  // Read byte address
-    logic                  s_axi_arvalid; // Read address is valid
-    logic                  s_axi_arready; // Bridge accepts address
+    // AXI read-address
+    logic [ADDR_WIDTH-1:0] s_axi_araddr;
+    logic                  s_axi_arvalid;
+    logic                  s_axi_arready;
 
-    // AXI read-data channel: the bridge drives data/response/valid.
-    logic [DATA_WIDTH-1:0] s_axi_rdata;  // Data returned by bridge
-    logic [1:0]            s_axi_rresp;  // 00=OKAY, 10=SLVERR
-    logic                  s_axi_rvalid; // Read result is valid
-    logic                  s_axi_rready; // TB accepts read result
+    // AXI read-data
+    logic [DATA_WIDTH-1:0] s_axi_rdata;
+    logic [1:0]            s_axi_rresp;
+    logic                  s_axi_rvalid;
+    logic                  s_axi_rready;
 
-    int failures; // Number of failed self-checks
+    int failures;
     logic [DATA_WIDTH-1:0] reference_mem [0:DEPTH-1];
     int current_wait_cycles;
     int last_wait_cycles;
@@ -101,13 +97,10 @@ module tb_axi_to_apb;
 
     always #5 clk = ~clk;
 
-    // A task is a reusable timed procedure. "automatic" gives every call its
-    // own arguments/local variables, which is important for parallel calls.
-    // In each do...while loop, begin/end groups the statements and the loop
-    // runs once before checking whether it must repeat.
+    // Drive on falling edges and check handshakes on rising edges.
     task automatic send_write_address(
-        input logic [ADDR_WIDTH-1:0] address, // Address to send
-        input int delay_cycles                // Cycles before sending
+        input logic [ADDR_WIDTH-1:0] address,
+        input int delay_cycles
     );
         repeat (delay_cycles) @(posedge clk);
         @(negedge clk);
@@ -123,9 +116,9 @@ module tb_axi_to_apb;
     endtask
 
     task automatic send_write_data(
-        input logic [DATA_WIDTH-1:0] data,        // Value to write
-        input logic [(DATA_WIDTH/8)-1:0] strobe,  // Bytes to write
-        input int delay_cycles                   // Cycles before sending
+        input logic [DATA_WIDTH-1:0] data,
+        input logic [(DATA_WIDTH/8)-1:0] strobe,
+        input int delay_cycles
     );
         repeat (delay_cycles) @(posedge clk);
         @(negedge clk);
@@ -142,14 +135,14 @@ module tb_axi_to_apb;
     endtask
 
     task automatic axi_write(
-        input logic [ADDR_WIDTH-1:0] address,     // Destination address
-        input logic [DATA_WIDTH-1:0] data,        // Value to write
-        input logic [(DATA_WIDTH/8)-1:0] strobe,  // Bytes to write
-        input int aw_delay,                       // Address delay
-        input int w_delay,                        // Data delay
-        output logic [1:0] response               // Returned AXI status
+        input logic [ADDR_WIDTH-1:0] address,
+        input logic [DATA_WIDTH-1:0] data,
+        input logic [(DATA_WIDTH/8)-1:0] strobe,
+        input int aw_delay,
+        input int w_delay,
+        output logic [1:0] response
     );
-        // Run address and data tasks in parallel; join waits for both to end.
+        // Delay the address and data independently.
         fork
             send_write_address(address, aw_delay);
             send_write_data(data, strobe, w_delay);
@@ -168,10 +161,26 @@ module tb_axi_to_apb;
         s_axi_bready = 1'b0;
     endtask
 
+    task automatic check_write(
+        input logic [ADDR_WIDTH-1:0] address,
+        input logic [DATA_WIDTH-1:0] data,
+        input logic [(DATA_WIDTH/8)-1:0] strobe,
+        input int aw_delay,
+        input int w_delay,
+        input logic [1:0] expected_response
+    );
+        logic [1:0] response;
+        axi_write(address, data, strobe, aw_delay, w_delay, response);
+        if (response !== expected_response) begin
+            $error("Write to %h expected %b, got %b", address, expected_response, response);
+            failures++;
+        end
+    endtask
+
     task automatic axi_read(
-        input  logic [ADDR_WIDTH-1:0] address, // Address to read
-        output logic [DATA_WIDTH-1:0] data,    // Returned read data
-        output logic [1:0] response            // Returned AXI status
+        input  logic [ADDR_WIDTH-1:0] address,
+        output logic [DATA_WIDTH-1:0] data,
+        output logic [1:0] response
     );
         @(negedge clk);
         s_axi_araddr  = address;
@@ -197,12 +206,12 @@ module tb_axi_to_apb;
     endtask
 
     task automatic check_read(
-        input logic [ADDR_WIDTH-1:0] address,      // Address to test
-        input logic [DATA_WIDTH-1:0] expected_data, // Expected value
-        input logic [1:0] expected_response         // Expected status
+        input logic [ADDR_WIDTH-1:0] address,
+        input logic [DATA_WIDTH-1:0] expected_data,
+        input logic [1:0] expected_response
     );
-        logic [DATA_WIDTH-1:0] received_data;     // Actual read value
-        logic [1:0]            received_response; // Actual read status
+        logic [DATA_WIDTH-1:0] received_data;
+        logic [1:0]            received_response;
 
         axi_read(address, received_data, received_response);
 
@@ -229,14 +238,13 @@ module tb_axi_to_apb;
         end
     endtask
 
-    // Simulation-wide watchdog: report deadlocks rather than hanging indefinitely.
+    // Stop if a handshake never finishes.
     initial begin
         repeat (15000) @(posedge clk);
         $fatal(1, "[TB] TIMEOUT: protocol handshake or test did not finish");
     end
 
-    // Basic APB protocol monitors. These intentionally check the bridge at
-    // every clock, not only when checking readback data.
+    // APB signals must stay stable while the peripheral waits.
     logic apb_wait_previous_cycle;
     logic [ADDR_WIDTH-1:0] held_paddr;
     logic [DATA_WIDTH-1:0] held_pwdata;
@@ -309,7 +317,7 @@ module tb_axi_to_apb;
     endtask
 
     initial begin
-        logic [1:0] write_response; // Status returned by axi_write
+        logic [1:0] write_response;
         logic [31:0] random_state;
         logic [31:0] random_data;
         logic [3:0] random_strobe;
@@ -333,97 +341,45 @@ module tb_axi_to_apb;
         @(negedge clk);
         rst_n = 1'b1;
 
-        // Test 1: AW and W arrive together.
         $display("[TB] Test 1: simultaneous AXI write channels");
-        axi_write(32'h0000_0004, 32'hAAAA_BBBB, 4'b1111, 0, 0,
-                  write_response);
-        if (write_response !== 2'b00) begin
-            $error("Test 1 write response was %b", write_response);
-            failures++;
-        end
+        check_write(32'h0000_0004, 32'hAAAA_BBBB, 4'b1111, 0, 0, 2'b00);
         check_read(32'h0000_0004, 32'hAAAA_BBBB, 2'b00);
 
-        // Test 2: AW arrives three cycles before W.
         $display("[TB] Test 2: write address arrives before write data");
-        axi_write(32'h0000_0008, 32'h1234_5678, 4'b1111, 0, 3,
-                  write_response);
-        if (write_response !== 2'b00) begin
-            $error("Test 2 write response was %b", write_response);
-            failures++;
-        end
+        check_write(32'h0000_0008, 32'h1234_5678, 4'b1111, 0, 3, 2'b00);
         check_read(32'h0000_0008, 32'h1234_5678, 2'b00);
 
-        // Test 3: W arrives three cycles before AW.
         $display("[TB] Test 3: write data arrives before write address");
-        axi_write(32'h0000_000C, 32'hCAFE_BABE, 4'b1111, 3, 0,
-                  write_response);
-        if (write_response !== 2'b00) begin
-            $error("Test 3 write response was %b", write_response);
-            failures++;
-        end
+        check_write(32'h0000_000C, 32'hCAFE_BABE, 4'b1111, 3, 0, 2'b00);
         check_read(32'h0000_000C, 32'hCAFE_BABE, 2'b00);
 
-        // Test 4: only byte lanes 0 and 2 are written. The original reset
-        // value is DEADBEEF, producing DE22BE44 after the partial write.
         $display("[TB] Test 4: byte-strobe write");
-        axi_write(32'h0000_0010, 32'h1122_3344, 4'b0101, 0, 0,
-                  write_response);
-        if (write_response !== 2'b00) begin
-            $error("Test 4 write response was %b", write_response);
-            failures++;
-        end
+        // Update bytes 0 and 2 of DEADBEEF. The other two bytes stay the same.
+        check_write(32'h0000_0010, 32'h1122_3344, 4'b0101, 0, 0, 2'b00);
         check_read(32'h0000_0010, 32'hDE22_BE44, 2'b00);
 
-        // DEPTH=32 makes 0x7C the final valid address. 0x80 must return
-        // AXI SLVERR, which is response 2'b10.
+        // Word 31 starts at 0x7C. The next word is outside the memory.
         $display("[TB] Test 5: out-of-range read");
         check_read(32'h0000_0080, 32'h0000_0000, 2'b10);
 
-        // Test 6: final legal word boundary (32 words x 4 bytes).
         $display("[TB] Test 6: last valid memory word");
-        axi_write(32'h0000_007C, 32'hFEED_FACE, 4'b1111, 0, 0,
-                  write_response);
-        if (write_response !== 2'b00) begin
-            $error("Test 6 expected OKAY; got %b", write_response);
-            failures++;
-        end
+        check_write(32'h0000_007C, 32'hFEED_FACE, 4'b1111, 0, 0, 2'b00);
         check_read(32'h0000_007C, 32'hFEED_FACE, 2'b00);
 
-        // Test 7: misaligned read must raise SLVERR.
         $display("[TB] Test 7: misaligned read");
         check_read(32'h0000_0005, 32'h0000_0000, 2'b10);
 
-        // Test 8: misaligned write must fail without changing the memory.
         $display("[TB] Test 8: misaligned write does not alter memory");
-        axi_write(32'h0000_0006, 32'h1111_2222, 4'b1111, 0, 0,
-                  write_response);
-        if (write_response !== 2'b10) begin
-            $error("Test 8 expected SLVERR; got %b", write_response);
-            failures++;
-        end
+        check_write(32'h0000_0006, 32'h1111_2222, 4'b1111, 0, 0, 2'b10);
         check_read(32'h0000_0004, 32'hAAAA_BBBB, 2'b00);
 
-        // Test 9: out-of-range write must return SLVERR.
         $display("[TB] Test 9: out-of-range write");
-        axi_write(32'h0000_0080, 32'hABCD_EF00, 4'b1111, 0, 0,
-                  write_response);
-        if (write_response !== 2'b10) begin
-            $error("Test 9 expected SLVERR; got %b", write_response);
-            failures++;
-        end
+        check_write(32'h0000_0080, 32'hABCD_EF00, 4'b1111, 0, 0, 2'b10);
 
-        // Test 10: no byte lanes enabled; prior data should remain unchanged.
         $display("[TB] Test 10: zero write strobe");
-        axi_write(32'h0000_0008, 32'hFFFF_0000, 4'b0000, 0, 0,
-                  write_response);
-        if (write_response !== 2'b00) begin
-            $error("Test 10 expected OKAY; got %b", write_response);
-            failures++;
-        end
+        check_write(32'h0000_0008, 32'hFFFF_0000, 4'b0000, 0, 0, 2'b00);
         check_read(32'h0000_0008, 32'h1234_5678, 2'b00);
 
-        // Test 11: write-response backpressure. BVALID/BRESP must remain
-        // stable when the master deliberately holds BREADY low.
         $display("[TB] Test 11: write response backpressure");
         fork
             send_write_address(32'h0000_0018, 0);
@@ -443,8 +399,6 @@ module tb_axi_to_apb;
         s_axi_bready = 1'b0;
         check_read(32'h0000_0018, 32'h1357_2468, 2'b00);
 
-        // Test 12: read-data backpressure. RVALID/RDATA/RRESP must remain
-        // stable when the master deliberately holds RREADY low.
         $display("[TB] Test 12: read response backpressure");
         @(negedge clk);
         s_axi_araddr  = 32'h0000_0018;
@@ -469,9 +423,6 @@ module tb_axi_to_apb;
         @(negedge clk);
         s_axi_rready = 1'b0;
 
-        // Test 13: reset interrupts a write during a stalled APB access.
-        // We must see no stale AXI response after reset. The test peripheral
-        // also resets its memory when PRESETn is asserted.
         $display("[TB] Test 13: reset during an APB access");
         fork
             send_write_address(32'h0000_0014, 0);
@@ -496,9 +447,6 @@ module tb_axi_to_apb;
         for (int i = 0; i < DEPTH; i++)
             reference_mem[i] = 32'hDEAD_BEEF;
 
-        // Test 14: AW, W and AR are simultaneously asserted. Write priority
-        // must suppress ARREADY until the write response has been accepted.
-        // Keep ARVALID asserted: legal AXI backpressure behavior.
         $display("[TB] Test 14: simultaneous read and write requests");
         @(negedge clk);
         s_axi_awaddr  = 32'h0000_0020;
@@ -514,7 +462,7 @@ module tb_axi_to_apb;
             $error("Test 14: invalid simultaneous-request arbitration");
             failures++;
         end
-        @(posedge clk); // AW and W are accepted; AR must not be accepted.
+        @(posedge clk);
         @(negedge clk);
         s_axi_awvalid = 1'b0;
         s_axi_wvalid  = 1'b0;
@@ -525,14 +473,14 @@ module tb_axi_to_apb;
             failures++;
         end
         s_axi_bready = 1'b1;
-        @(posedge clk); // Consume B response.
+        @(posedge clk);
         @(negedge clk);
         s_axi_bready = 1'b0;
         if (s_axi_arready !== 1'b1) begin
             $error("Test 14: waiting read was not granted after completed write");
             failures++;
         end
-        @(posedge clk); // Pending read address is accepted.
+        @(posedge clk);
         @(negedge clk);
         s_axi_arvalid = 1'b0;
         s_axi_rready  = 1'b1;
@@ -549,8 +497,6 @@ module tb_axi_to_apb;
         reference_mem[8] = 32'hD00D_F00D;
         check_read(32'h0000_0020, 32'hD00D_F00D, 2'b00);
 
-        // Test 15: several successive write/read exchanges. These are
-        // sequential transactions; the bridge is single-outstanding.
         $display("[TB] Test 15: successive write/read transactions");
         for (int k = 0; k < 8; k++) begin
             random_data = 32'hB100_0000 + k;
@@ -564,8 +510,6 @@ module tb_axi_to_apb;
             check_read(32'h0000_0030 + (4*k), random_data, 2'b00);
         end
 
-        // Test 16: the replacement APB slave inserts four wait cycles.
-        // The existing APB monitor checks that bus controls remain stable.
         $display("[TB] Test 16: extended APB wait-state holding");
         axi_write(32'h0000_0028, 32'h55AA_12EF, 4'hF, 0, 0,
                   write_response);
@@ -577,10 +521,8 @@ module tb_axi_to_apb;
         reference_mem[10] = 32'h55AA_12EF;
         check_read(32'h0000_0028, reference_mem[10], 2'b00);
 
-        // Test 17: 40 deterministic pseudo-randomized valid read/write traffic.
-        // A separate software reference memory is updated using WSTRB.
-        // Every operation is checked independently against this model.
         $display("[TB] Test 17: 40 randomized reference-model transactions");
+        // Keep the seed fixed so a failing sequence can be replayed.
         random_state = 32'h734A_2C19;
         for (int n = 0; n < 40; n++) begin
             random_state = random_state * 32'd1664525 + 32'd1013904223;
@@ -599,10 +541,8 @@ module tb_axi_to_apb;
                     failures++;
                 end
                 model_write(index, random_data, random_strobe);
-                check_read(index*4, reference_mem[index], 2'b00);
-            end else begin
-                check_read(index*4, reference_mem[index], 2'b00);
             end
+            check_read(index*4, reference_mem[index], 2'b00);
         end
 
         if (failures == 0) begin

@@ -2,6 +2,8 @@
 
 ## 1. SystemVerilog simulation
 
+The screenshots show my original VCS runs. After cleanup, the original and revised testbenches produced the same test output in Verilator 5.054.
+
 I used Synopsys VCS in EDA Playground. To run the same tests, select SystemVerilog and copy the four files from [2.Simulation](../2.Simulation/) into these tabs.
 
 | Side | Main tab | Additional tab |

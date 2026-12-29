@@ -14,7 +14,7 @@ I ran 17 test groups on the SystemVerilog bridge, including 40 randomized transa
 | I/O delays | Not fully constrained | Example 2 ns max / 0 ns min |
 | Worst setup slack | Not comparable | +0.150 ns (slow 85°C) |
 
-I first constrained only the clock. That left many I/O paths out of the analysis, so I added example input and output delays and derived clock uncertainty. I excluded the asynchronous reset. The two runs cover different paths, which is why I used the final run to judge whether the bridge met 100 MHz.
+My first run left many I/O paths unchecked. I added input and output delays, included clock uncertainty and marked the asynchronous reset as a false path. I used the second run to check whether the bridge met 100 MHz.
 
 In an earlier fit I traced a delay from the idle state to `s_axi_arready`. I kept that screenshot below to show how I investigated the ready signal. The final fit used 65 logic elements and could have a different critical path.
 

@@ -1,5 +1,3 @@
-
-// Code your design here
 `timescale 1ns/1ps
 
 `include "APB_interface"
@@ -174,14 +172,11 @@ module axi_to_apb_bridge #(
         end
     end
 
-    // Only one AXI transaction is accepted at a time. A partially received
-    // write is completed before a read is accepted.
+    // Finish a partial write before accepting a read.
     assign s_axi_awready = (current_state == IDLE_S) && !aw_pending;
     assign s_axi_wready  = (current_state == IDLE_S) && !w_pending;
 
-    // Writes receive priority if either write channel is pending or currently
-    // presenting VALID. This prevents a read and write from being accepted in
-    // the same cycle.
+    // Either write channel takes priority over a new read.
     assign s_axi_arready =
         (current_state == IDLE_S) &&
         !aw_pending &&
