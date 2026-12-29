@@ -12,6 +12,6 @@ The purpose of this document is to explain the difference between the early cloc
 
 The final run also reported 112 registers, +0.402 ns worst hold slack (slow 85°C), and +0.181 ns worst hold slack (fast 0°C). The final unconstrained-path summary reported zero paths, with the asynchronous reset excluded from the analysis.
 
-One earlier Timing Analyzer run showed a critical path from the FSM's `IDLE_S` state to `s_axi_arready`. That report is kept as evidence of a timing investigation but was not from the final fitted version.
+One earlier Timing Analyzer run showed a critical path from the FSM's `IDLE_S` state to `s_axi_arready`. That report is kept as evidence of a timing investigation but was not from the final version.
 
-The lesson from these measurements is that an Fmax figure means little without checking the timing constraints and which paths were analyzed. Both runs are useful for understanding the workflow, but they should not be compared as if they were the same implementation with only RTL changes.
+The lesson from these measurements is that an Fmax figure means little without checking the timing constraints and which paths were analyzed. Both runs are useful for understanding the workflow.
