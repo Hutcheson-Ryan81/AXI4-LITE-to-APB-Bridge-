@@ -22,6 +22,6 @@ Check the Yosys `check` and `stat` sections. The historical log of the original 
 
 Under the synthesis bridge directory, open `quartus/axi_to_apb_bridge.qpf` in Quartus. The `.qsf` declares the Cyclone IV E EP4CE115F29C7 device and points to the flattened RTL and the example SDC.
 
-**Important:** this `.qpf/.qsf` and `timing_RECONSTRUCTED.sdc` are a new reproduction scaffold based on the original project notes, not the exact original Quartus project that generated the screenshots. The 100 MHz clock and 2 ns I/O-delay assumptions are illustrative. There is no board-specific pin map. Compilation results can vary with settings and the fitter.
+I reconstructed the Quartus project and `timing_RECONSTRUCTED.sdc` from my notes. The screenshots show the original runs. The 100 MHz clock and 2 ns I/O-delay assumptions are illustrative. There is no board-specific pin map. Compilation results can vary with settings and the fitter.
 
 Use the `4.FPGA_Timing_Results/Quartus_Screenshots/` folder to compare the historical screenshots. A rebuilt project is not guaranteed to reproduce the same placement or timing.

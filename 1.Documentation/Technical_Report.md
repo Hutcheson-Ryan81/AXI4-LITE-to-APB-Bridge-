@@ -6,13 +6,13 @@ This personal RTL project implements a 32-bit AXI4-Lite slave that forwards read
 
 During APB SETUP, `PSEL` is asserted while `PENABLE` stays low. In ACCESS, both are asserted until the peripheral raises `PREADY`. Once APB finishes, the bridge presents the corresponding AXI read or write response. The response remains valid until accepted. APB `PSLVERR` is forwarded through the AXI response code, and `PSTRB` carries the write strobes. The design drives `PSTRB` low during read operations.
 
-AXI AW and W channels can arrive separately. Buffering them is important because it would be incorrect to assume they are valid together. When a write is ready and a read request appears at the same time, this design prioritizes the write. This is a limited-throughput, one-transaction-at-a-time bridge, not a design supporting multiple outstanding AXI transfers.
+AXI AW and W channels can arrive separately. Buffering them is important because it would be incorrect to assume they are valid together. The bridge gives writes priority and waits for both parts of a pending write before accepting a read. This is a limited-throughput, one-transaction-at-a-time bridge, not a design supporting multiple outstanding AXI transfers.
 
 ## Simulation
 
 The simulation test setup includes an APB memory peripheral with 32 words of 32 bits, byte-lane writes, invalid-address errors, and configurable access wait states. It is a test component and was not included in the synthesized bridge.
 
-The final interface-based SystemVerilog testbench has 17 test groups and 40 deterministic randomized operations. The reported VCS run passed all groups. It exercises independent AW/W timing, partial strobes, response backpressure, address errors, reset in flight, simultaneous read/write requests, APB stalls, and consecutive transfers.
+The final interface-based SystemVerilog testbench has 17 test groups and 40 deterministic randomized operations. The reported VCS run passed all groups. The current testbench prints `[TB] ALL TESTS PASSED` when all checks pass. It exercises independent AW/W timing, partial strobes, response backpressure, address errors, reset in flight, simultaneous read/write requests, APB stalls, and consecutive transfers.
 
 The synthesizable Verilog-2005 bridge was also included in the EDA Playground workflow and passed an earlier 12-group suite. The repository does not contain a saved 17-group log for that exact flattened version, and the work was not formally verified.
 
