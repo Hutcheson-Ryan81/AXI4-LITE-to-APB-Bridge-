@@ -2,7 +2,7 @@
 
 ## 1. SystemVerilog simulation
 
-The screenshots show my original VCS runs. After cleanup, the original and revised testbenches produced the same test output in Verilator 5.054.
+The screenshots show my original VCS runs. The final success message has since been shortened.
 
 I used Synopsys VCS in EDA Playground. To run the same tests, select SystemVerilog and copy the four files from [2.Simulation](../2.Simulation/) into these tabs.
 
@@ -13,7 +13,7 @@ I used Synopsys VCS in EDA Playground. To run the same tests, select SystemVeril
 
 Keep the extra tab names exactly as shown, without extensions. The include directives use those names. My run ended with the following message.
 
-`[TB] ALL 17 TEST GROUPS PASSED (includes 40 randomized transactions)`
+`[TB] ALL TESTS PASSED`
 
 ## 2. Yosys synthesis
 
