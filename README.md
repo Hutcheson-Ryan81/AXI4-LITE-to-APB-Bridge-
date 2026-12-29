@@ -29,7 +29,7 @@ The flattened bridge was checked with Yosys and Verilator and compiled in Quartu
 
 For timing, I used a 10 ns clock along with example 2 ns maximum I/O delays, 0 ns minimum delays, and derived clock uncertainty. The asynchronous reset input was excluded from this analysis. The final timing report showed that the design met the 100 MHz requirement, but with only 0.150 ns of setup margin.
 
-The first clock-only compilation gave a higher Fmax, but many I/O paths were unconstrained. Those early and final results are not a controlled comparison of RTL optimizations; the timing assumptions were different. I kept the early screenshots to show why the constraints mattered.
+The first clock-only compilation gave a higher Fmax, but many I/O paths were unconstrained. Those early and final results are not a controlled comparison of RTL optimizations because the timing assumptions were different. I kept the early screenshots to show why the constraints mattered.
 
 ## Problems I worked through
 
@@ -52,7 +52,7 @@ The source and timing-constraint files can be found in the second folder. The [f
 
 ## Outcome
 
-The bridge passed the reported simulation suites and the flattened implementation met the 100 MHz target under the example Quartus timing constraints. The most useful lesson for me was that a working RTL simulation does not automatically tell you whether the design is ready for implementation; synthesis, actual constraints, and critical-path analysis matter too.
+The bridge passed the reported simulation suites and the flattened implementation met the 100 MHz target under the example Quartus timing constraints. The most useful lesson for me was that a working RTL simulation does not automatically tell you whether the design is ready for implementation, since synthesis, actual constraints, and critical-path analysis matter too.
 
 ## Technology and AI use
 

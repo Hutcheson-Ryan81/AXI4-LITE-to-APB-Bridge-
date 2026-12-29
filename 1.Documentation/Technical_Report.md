@@ -41,7 +41,7 @@ An earlier interactive Timing Analyzer run identified a path from `current_state
 
 ## Main engineering issues
 
-First, AXI AW and W arrivals need separate buffering, otherwise the bridge can lose writes whose channels are separated in time. Second, APB access signals must remain stable while `PREADY` is low; accepting or responding early would break the handshake. Third, address errors, byte-write strobes, and AXI backpressure require verification beyond a basic read/write demonstration.
+First, AXI AW and W arrivals need separate buffering, otherwise the bridge can lose writes whose channels are separated in time. Second, APB access signals must remain stable while `PREADY` is low because acting too soon would break the handshake. Third, address errors, byte-write strobes, and AXI backpressure require verification beyond a basic read/write demonstration.
 
 The other major challenge was getting results from FPGA tools. A SystemVerilog interface is convenient for testbenches, but the separate flattened Verilog-2005 module was more practical for the local synthesis flow. The Quartus timing work also made it clear that I/O constraints can matter just as much as the internal FSM logic.
 

@@ -8,7 +8,7 @@ I wanted a digital-design project involving real bus protocols instead of just a
 
 I built a 32-bit AXI4-Lite slave to APB master bridge. The design handles one transaction at a time and uses four states to accept a request, start the APB setup, wait in the access phase, and return the AXI response. I buffered the AXI write-address and write-data channels independently because they can arrive on different cycles.
 
-I used a simulated 32-word APB memory with byte strobes and configurable wait cycles. My expanded SystemVerilog testbench contained 17 groups and 40 deterministic randomized transactions; I ran the suite and observed it pass in Synopsys VCS on EDA Playground.
+I used a simulated 32-word APB memory with byte strobes and configurable wait cycles. My expanded SystemVerilog testbench contained 17 groups and 40 deterministic randomized transactions, and I watched the suite pass in Synopsys VCS on EDA Playground.
 
 After that I made a flat-port Verilog-2005 version for synthesis, ran Yosys and Verilator, and compiled it for a Cyclone IV E FPGA with Quartus Prime Lite. An earlier TB with 12 tests passed for the simplified implementation. 
 
