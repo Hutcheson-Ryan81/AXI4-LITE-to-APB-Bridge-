@@ -606,7 +606,7 @@ module tb_axi_to_apb;
         end
 
         if (failures == 0) begin
-            $display("[TB] ALL 17 TEST GROUPS PASSED (includes 40 randomized transactions)");
+            $display("[TB] ALL TESTS PASSED");
         end else begin
             $fatal(1, "[TB] %0d test(s) failed", failures);
         end

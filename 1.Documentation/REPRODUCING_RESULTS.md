@@ -6,7 +6,7 @@ The interface-based test setup is in `2.RTL_Designs_and_FPGA_Projects/SystemVeri
 
 Use **Synopsys VCS** with SystemVerilog. In the Design side, put `design.sv` in the main tab and add another tab named exactly `APB_interface` (no extension). In the Testbench side, put `testbench.sv` in the main tab and add a tab named exactly `APB_slave1` (no extension). These names matter because the files use the `` `include "APB_interface" `` and `` `include "APB_slave1" `` directives.
 
-The expanded interface-based testbench prints `[TB] ALL 17 TEST GROUPS PASSED (includes 40 randomized transactions)` when it succeeds. The number shown is the source testbench's success condition and the reported VCS result, not a new test executed for this GitHub upload.
+The expanded interface-based testbench prints `[TB] ALL TESTS PASSED` when it succeeds. The original VCS run covered 17 test groups, including 40 randomized transactions.
 
 ## 2. Yosys generic synthesis
 
