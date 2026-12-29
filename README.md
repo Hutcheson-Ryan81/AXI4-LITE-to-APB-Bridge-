@@ -37,7 +37,7 @@ Most of the debugging came from handshake and scheduling details. I had to accou
 
 Another important step was making a synthesis-friendly version of the design. Yosys could work with flattened APB signals more easily than with the SystemVerilog interface, so I separated the original simulation version from the Verilog-2005 synthesis version. In Quartus, adding good I/O timing constraints turned out to be just as important as the RTL itself. The constrained design was much closer to the 100 MHz target than the clock-only run.
 
-The complete [technical report](1.Documentation/Technical_Report.md) and [project overview](1.Documentation/Project_Overview_and_Reflection.md) explain the design and my main takeaways.
+The complete [technical report (PDF)](1.Documentation/Technical_Report.pdf) and [project overview (PDF)](1.Documentation/Project_Overview_and_Reflection.pdf) explain the design and my main takeaways.
 
 ## Files
 
