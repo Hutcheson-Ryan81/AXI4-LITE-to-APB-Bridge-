@@ -25,7 +25,7 @@ In Test 2, I sent the address three clocks before the data and wrote 0x12345678 
 
 I also held the bridge in ACCESS_S for four wait cycles and checked that the address, data and control signals stayed the same. Other tests covered partial writes, delayed AXI responses, simultaneous requests and a reset during a transfer.
 
-The SystemVerilog bridge passed all 17 test groups, including 40 randomized transactions checked against a second copy of the memory. My Verilog-2005 version passed an earlier set of 12 groups. I have not formally checked that the two versions behave identically.
+The current testbench prints `[TB] ALL TESTS PASSED` when all checks pass. The SystemVerilog bridge passed all 17 test groups, including 40 randomized transactions checked against a second copy of the memory. My Verilog-2005 version passed an earlier set of 12 groups. I have not formally checked that the two versions behave identically.
 
 ## 3. Synthesis and lint
 

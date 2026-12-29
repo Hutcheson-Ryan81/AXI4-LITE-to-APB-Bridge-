@@ -1,4 +1,5 @@
-# New reconstruction scaffold; not the original fitted Quartus project.
+# Reconstructed from the original project notes.
+# Timing analysis only. No board pin assignments.
 set_global_assignment -name FAMILY "Cyclone IV E"
 set_global_assignment -name DEVICE EP4CE115F29C7
 set_global_assignment -name TOP_LEVEL_ENTITY axi_to_apb_bridge

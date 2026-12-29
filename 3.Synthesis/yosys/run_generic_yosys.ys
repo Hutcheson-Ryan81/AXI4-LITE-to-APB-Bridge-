@@ -1,4 +1,4 @@
-# Run from 3.Synthesis (the parent of yosys/).
+# Run from the design directory containing the yosys folder.
 read_verilog axi_to_apb_bridge_verilog2005.v
 hierarchy -check -top axi_to_apb_bridge
 synth -top axi_to_apb_bridge -noabc

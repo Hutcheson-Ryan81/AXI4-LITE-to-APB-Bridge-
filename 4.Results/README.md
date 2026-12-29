@@ -2,7 +2,7 @@
 
 [Final metrics](final_metrics.csv) · [Yosys console log](yosys_original_console_log.txt) · [SystemVerilog testbench](../2.Simulation/testbench.sv)
 
-I ran 17 test groups on the SystemVerilog bridge, including 40 randomized transactions. The Verilog-2005 version passed an earlier 12-group suite. I haven't formally checked equivalence.
+The testbench prints `[TB] ALL TESTS PASSED` when all checks pass. I ran 17 test groups on the SystemVerilog bridge, including 40 randomized transactions. The Verilog-2005 version passed an earlier 12-group suite. I haven't formally checked equivalence.
 
 ## Timing constraints
 

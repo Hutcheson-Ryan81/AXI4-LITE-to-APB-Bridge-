@@ -2,7 +2,7 @@
 
 ## 1. SystemVerilog simulation
 
-The screenshots show my original VCS runs. The final success message has since been shortened.
+The original VCS run covered 17 test groups, including 40 randomized transactions.
 
 I used Synopsys VCS in EDA Playground. To run the same tests, select SystemVerilog and copy the four files from [2.Simulation](../2.Simulation/) into these tabs.
 

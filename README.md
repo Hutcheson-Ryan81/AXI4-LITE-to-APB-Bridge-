@@ -8,7 +8,7 @@ I built this 32-bit bridge to learn how two buses with different timing requirem
 
 | Purpose | Source | Reported results |
 | --- | --- | --- |
-| Functional simulation | [SystemVerilog bridge](2.Simulation/design.sv) · [Testbench](2.Simulation/testbench.sv) | All 17 VCS test groups passed, including 40 randomized transactions. |
+| Functional simulation | [SystemVerilog bridge](2.Simulation/design.sv) · [Testbench](2.Simulation/testbench.sv) | All 17 VCS test groups passed, including 40 randomized transactions. The current message is `[TB] ALL TESTS PASSED`. |
 | FPGA synthesis | [Flattened Verilog-2005 bridge](3.Synthesis/axi_to_apb_bridge_verilog2005.v) · [Yosys log](4.Results/yosys_original_console_log.txt) | Quartus used [65 logic elements](4.Results/Quartus/Final_Quartus_Flow_Summary.png) and met 100 MHz with [+0.150 ns setup slack](4.Results/Quartus/Final_Setup_Slack_Positive_0p150ns.png). |
 
 I sent the address and data three clocks apart in both orders. I also made the peripheral wait and checked that the bridge held the transfer steady. The Verilog-2005 version passed an earlier set of 12 test groups. I haven’t formally checked equivalence or tested the bridge on a board.

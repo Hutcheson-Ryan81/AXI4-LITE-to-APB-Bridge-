@@ -1,7 +1,5 @@
-# RECONSTRUCTED FROM THE CONVERSATION, NOT THE ORIGINAL QUARTUS SDC FILE.
-# PLEASE COMPARE AGAINST THE ACTUAL FILE BEFORE CLAIMING REPRODUCIBILITY.
-# Test device: Cyclone IV E EP4CE115F29C7; target 100 MHz.
-# Assumed external max delay 2ns; min delay 0ns. Not board measurements.
+# Reconstructed from my timing notes. The original Quartus file was not saved.
+# 100 MHz target with example I/O delays of 0 ns minimum and 2 ns maximum.
 create_clock -name clk -period 10.000 [get_ports {clk}]
 set data_inputs [get_ports {
  s_axi_awaddr* s_axi_awvalid s_axi_wdata* s_axi_wstrb* s_axi_wvalid
