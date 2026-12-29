@@ -1,6 +1,6 @@
 # Synthesis and timing notes
 
-The purpose of this document is to explain the difference between the early clock-only compilation and the final constrained build. It is not an optimization log showing that a code change improved Fmax.
+The purpose of this document is to explain the difference between the early clock-only compilation and the final constrained build. 
 
 | Metric | Early clock-only run | Final constrained run |
 |---|---:|---:|
