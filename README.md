@@ -53,7 +53,3 @@ The source and timing-constraint files can be found in the second folder. The [f
 ## Outcome
 
 The bridge passed the reported simulation suites and the flattened implementation met the 100 MHz target under the example Quartus timing constraints. The most useful lesson for me was that a working RTL simulation does not automatically tell you whether the design is ready for implementation, since synthesis, actual constraints, and critical-path analysis matter too.
-
-## Technology and AI use
-
-I worked on the RTL and personally ran and checked the reported VCS simulations, Yosys synthesis, Verilator lint, Quartus compilation, and timing reports. AI assisted with some code examples and ideas, debugging suggestions, and preparing the documentation. I reviewed the results and performed the reported tool runs myself.

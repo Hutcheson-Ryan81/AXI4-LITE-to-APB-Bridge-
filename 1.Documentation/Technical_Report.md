@@ -48,7 +48,3 @@ The other major challenge was getting results from FPGA tools. A SystemVerilog i
 ## Outcome
 
 The project produced a functioning simulated bridge and a synthesized FPGA-targeted implementation that met its specified 100 MHz timing requirement under the experimental constraints. Physical hardware testing and full formal protocol verification have not been performed.
-
-## Technology and AI use
-
-I worked on the RTL and TB and personally ran the reported simulations, Yosys, Verilator, and Quartus checks. AI assisted with some code examples, debugging guidance, and preparing this report. I reviewed the source and tool outputs before recording the results.

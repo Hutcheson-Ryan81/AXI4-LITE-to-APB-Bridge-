@@ -25,7 +25,3 @@ The early clock-only run looked much faster because it left external paths uncon
 ## Outcome
 
 This project gave me experience with SystemVerilog interfaces, AXI/APB handshakes, testbenches, RTL synthesis, FPGA resource reports, and timing analysis. It has been simulated and analyzed in FPGA tools/softwares.
-
-## Technology and AI use
-
-I ran and checked the simulations, synthesis, linting, and Quartus timing analysis myself. AI helped with code examples, some debugging, and preparing the final write-up. I reviewed the code and the results reported here.
