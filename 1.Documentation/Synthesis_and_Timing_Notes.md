@@ -10,7 +10,7 @@ The purpose of this document is to explain the difference between the early cloc
 | I/O delays | Clock constraint only | Example 2 ns max / 0 ns min |
 | Worst setup slack | Different timing assumptions | +0.150 ns (slow 85°C) |
 
-The final run also reported 112 registers, +0.402 ns worst hold slack (slow 85°C), and +0.181 ns worst hold slack (fast 0°C). The final unconstrained-path summary reported zero paths, with the asynchronous reset excluded from the analysis.
+The final run also reported 112 registers, +0.402 ns worst hold slack (slow 85°C), and +0.181 ns worst hold slack (fast 0°C). The final unconstrained path summary reported zero paths, with the asynchronous reset excluded from the analysis.
 
 One earlier Timing Analyzer run showed a critical path from the FSM's `IDLE_S` state to `s_axi_arready`. I used that report to trace how the state machine affected the read address handshake.
 

@@ -6,7 +6,7 @@ I started with an interface-based SystemVerilog design and a simulated APB memor
 
 ## Design and verification
 
-The bridge uses a four-state FSM with `IDLE_S`, `SETUP_S`, `ACCESS_S`, and `RESP_S` being the 4 states. The write-address and write-data channels have separate buffers because the address and data can arrive in different cycles. The APB side holds its transfer signals while waiting for `PREADY`, and the AXI side holds responses until they are accepted.
+The bridge uses a four-state FSM with `IDLE_S`, `SETUP_S`, `ACCESS_S`, and `RESP_S` being the 4 states. The write address and write data channels have separate buffers because the address and data can arrive in different cycles. The APB side holds its transfer signals while waiting for `PREADY`, and the AXI side holds responses until they are accepted.
 
 I tested the interface-based version in EDA Playground using Synopsys VCS and a simulated 32-word APB peripheral. The final testbench was the main challenge in creating the code and has 17 test groups, including 40 deterministic randomized transactions. I ran the expanded suite and observed it pass. The current testbench prints `[TB] ALL TESTS PASSED` on success. It checks different AW/W arrival orders, partial writes, response backpressure, invalid addresses, reset during transfers, simultaneous requests, and long wait states.
 
@@ -43,12 +43,12 @@ The complete [technical report (PDF)](1.Documentation/Technical_Report.pdf) and 
 
 The repository is organized in reading order:
 
-- [1.Documentation](1.Documentation/) — project overview, report, test instructions, and engineering notes.
-- [2.RTL_Designs_and_FPGA_Projects](2.RTL_Designs_and_FPGA_Projects/) — original SystemVerilog bridge and flattened Verilog-2005 synthesis project.
-- [3.EDA_Simulation_and_Synthesis_Evidence](3.EDA_Simulation_and_Synthesis_Evidence/) — original Yosys log and verification details.
-- [4.FPGA_Timing_Results](4.FPGA_Timing_Results/) — Quartus screenshots, measured report values, and example timing assumptions.
+- [1.Documentation](1.Documentation/) contains the project overview, report, test instructions, and engineering notes.
+- [2.RTL_Designs_and_FPGA_Projects](2.RTL_Designs_and_FPGA_Projects/) contains the original SystemVerilog bridge and flattened Verilog-2005 synthesis project.
+- [3.EDA_Simulation_and_Synthesis_Evidence](3.EDA_Simulation_and_Synthesis_Evidence/) contains the original Yosys log and verification details.
+- [4.FPGA_Timing_Results](4.FPGA_Timing_Results/) contains Quartus screenshots, measured report values, and example timing assumptions.
 
-The source and timing-constraint files can be found in the second folder. The [final Quartus summary](4.FPGA_Timing_Results/Quartus_Screenshots/Final_Quartus_Flow_Summary.png) and [final setup result](4.FPGA_Timing_Results/Quartus_Screenshots/Final_Setup_Slack_Positive_0p150ns.png) are also included.
+The source and timing constraint files can be found in the second folder. The [final Quartus summary](4.FPGA_Timing_Results/Quartus_Screenshots/Final_Quartus_Flow_Summary.png) and [final setup result](4.FPGA_Timing_Results/Quartus_Screenshots/Final_Setup_Slack_Positive_0p150ns.png) are also included.
 
 ## Outcome
 
