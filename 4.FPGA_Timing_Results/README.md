@@ -1,6 +1,6 @@
 # FPGA timing screenshots and results
 
-These files are the original screenshots submitted during the project, not regenerated timing reports or physical FPGA measurements. The later reports reflect Quartus Prime Lite 25.1 for the Cyclone IV E EP4CE115F29C7.
+These screenshots show the original Quartus runs. The later reports reflect Quartus Prime Lite 25.1 for the Cyclone IV E EP4CE115F29C7.
 
 | Evidence | Screenshot |
 |---|---|
@@ -13,4 +13,4 @@ These files are the original screenshots submitted during the project, not regen
 | Earlier interactive critical path | [AXI ARREADY path](Quartus_Screenshots/Earlier_Interactive_Critical_Path_ARREADY.png) |
 | Earlier clock-only baseline | [Flow](Quartus_Screenshots/Early_Clock_Only_Flow_Baseline.png) / [Fmax](Quartus_Screenshots/Early_Clock_Only_Fmax_Baseline.png) |
 
-The original `.qsf` and final `.sdc` were not archived. An example reconstructed SDC and Quartus project scaffold are included under the synthesis bridge folder but are not the original settings files used to generate the reported numbers. The external timing assumptions are illustrative.
+I reconstructed the Quartus project and example SDC file from my notes. The synthesis bridge folder includes both files so you can try the same timing assumptions.

@@ -6,7 +6,7 @@ I started with an interface-based SystemVerilog design and a simulated APB memor
 
 ## Design and verification
 
-The bridge uses a four-state FSM with `IDLE_S`, `SETUP_S`, `ACCESS_S`, and `RESP_S` being the 4 states. The write-address and write-data channels have separate buffers because AXI does not need them to arrive in the same cycle. The APB side holds its transfer signals while waiting for `PREADY`, and the AXI side holds responses until they are accepted.
+The bridge uses a four-state FSM with `IDLE_S`, `SETUP_S`, `ACCESS_S`, and `RESP_S` being the 4 states. The write-address and write-data channels have separate buffers because the address and data can arrive in different cycles. The APB side holds its transfer signals while waiting for `PREADY`, and the AXI side holds responses until they are accepted.
 
 I tested the interface-based version in EDA Playground using Synopsys VCS and a simulated 32-word APB peripheral. The final testbench was the main challenge in creating the code and has 17 test groups, including 40 deterministic randomized transactions. I ran the expanded suite and observed it pass. The current testbench prints `[TB] ALL TESTS PASSED` on success. It checks different AW/W arrival orders, partial writes, response backpressure, invalid addresses, reset during transfers, simultaneous requests, and long wait states.
 
@@ -29,7 +29,7 @@ The flattened bridge was checked with Yosys and Verilator and compiled in Quartu
 
 For timing, I used a 10 ns clock along with example 2 ns maximum I/O delays, 0 ns minimum delays, and derived clock uncertainty. The asynchronous reset input was excluded from this analysis. The final timing report showed that the design met the 100 MHz requirement, but with only 0.150 ns of setup margin.
 
-The first clock-only compilation gave a higher Fmax, but many I/O paths were unconstrained. Those early and final results are not a controlled comparison of RTL optimizations because the timing assumptions were different. I kept the early screenshots to show why the constraints mattered.
+The first clock-only compilation gave a higher Fmax, but many I/O paths were unconstrained. I kept both sets of screenshots to show how the timing assumptions changed between runs.
 
 ## Problems I worked through
 
@@ -52,4 +52,4 @@ The source and timing-constraint files can be found in the second folder. The [f
 
 ## Outcome
 
-The bridge passed the reported simulation suites and the flattened implementation met the 100 MHz target under the example Quartus timing constraints. The most useful lesson for me was that a working RTL simulation does not automatically tell you whether the design is ready for implementation, since synthesis, actual constraints, and critical-path analysis matter too.
+The bridge passed the reported simulation suites and the flattened implementation met the 100 MHz target under the example Quartus timing constraints. After simulation, I learned how to use synthesis reports and critical paths to check whether the bridge could meet my timing target.

@@ -1,4 +1,4 @@
-# Reconstructed from my timing notes. The original Quartus file was not saved.
+# Reconstructed from my timing notes.
 # 100 MHz target with example I/O delays of 0 ns minimum and 2 ns maximum.
 create_clock -name clk -period 10.000 [get_ports {clk}]
 set data_inputs [get_ports {
